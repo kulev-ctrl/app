@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="bg" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Моите Приложения — Портал</title>
+    <!-- Зареждане на Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Конфигурация на Tailwind за Dark mode чрез клас и шрифт Inter -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <!-- Google Font: Inter (поддържа кирилица) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-300 font-sans antialiased selection:bg-indigo-500 selection:text-white">
+
+    <!-- Декоративен фонов градиент -->
+    <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+        <div class="absolute -top-40 -right-40 w-96 h-96 rounded-full bg-indigo-400/15 dark:bg-indigo-600/10 blur-3xl"></div>
+        <div class="absolute top-1/2 -left-40 w-96 h-96 rounded-full bg-violet-400/15 dark:bg-violet-600/10 blur-3xl"></div>
+    </div>
+
+    <!-- Основен контейнер -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+
+        <!-- Заглавна част (Header) -->
+        <header class="mb-10 sm:mb-12">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <!-- Лого и заглавие (5 бързи клика в рамките на 2 сек. отварят админ вход) -->
+                <div id="logoTrigger" class="flex items-center gap-3.5 select-none cursor-pointer group/logo" title="">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-lg shadow-indigo-500/25 shrink-0 transition-transform duration-200 group-active/logo:scale-95">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                            Моите Приложения
+                        </h1>
+                        <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400">
+                            Централен портал за всички мои проекти в GitHub Pages
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Превключвател за тъмна / светла тема -->
+                <div class="flex items-center self-start sm:self-center">
+                    <button id="themeToggle" type="button" aria-label="Превключи тема"
+                        class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 shadow-sm hover:bg-slate-50 dark:hover:bg-slate-800 transition-all active:scale-95">
+                        <!-- Слънце (вижда се в тъмен режим) -->
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                        </svg>
+                        <!-- Луна (вижда се в светъл режим) -->
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 block dark:hidden text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                        </svg>
+                        <span id="themeText">Тъмна тема</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Дискретна лента за Администраторски режим (скрита по подразбиране) -->
+            <div id="adminBar" class="hidden mb-6 p-3 sm:p-4 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 text-indigo-800 dark:text-indigo-200 font-semibold text-sm">
+                    <span class="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    Администраторски режим
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="addAppBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition-all active:scale-95">
+                        ➕ Добави приложение
+                    </button>
+                    <button id="exportJsonBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all active:scale-95">
+                        📦 Експорт (JSON)
+                    </button>
+                    <button id="resetDefaultsBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all active:scale-95">
+                        ↺ По подразбиране
+                    </button>
+                    <button id="changePasswordBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all active:scale-95">
+                        🔑 Смени парола
+                    </button>
+                    <button id="logoutAdminBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 hover:bg-rose-200 dark:hover:bg-rose-900/60 transition-all active:scale-95">
+                        Изход
+                    </button>
+                </div>
+            </div>
+
+            <!-- Търсачка и филтри по категория -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md p-3 sm:p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                <!-- Поле за търсене -->
+                <div class="relative flex-1 max-w-md">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                    <input type="text" id="searchInput" placeholder="Търси приложение по име или описание..."
+                        class="w-full pl-11 pr-4 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-shadow">
+                </div>
+
+                <!-- Бутони за категории (генерират се динамично) -->
+                <div id="categoryFilters" class="flex flex-wrap items-center gap-2"></div>
+            </div>
+        </header>
+
+        <!-- Основна част: Мрежа с приложения -->
+        <main>
+            <div id="appsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+            <!-- Празна страница при търсене без резултат -->
+            <div id="emptyState" class="hidden text-center py-16 px-4 bg-white/60 dark:bg-slate-900/60 rounded-3xl border border-dashed border-slate-300 dark:border-slate-700">
+                <div class="text-5xl mb-4">🔍</div>
+                <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-1">Няма намерени приложения</h3>
+                <p class="text-sm text-slate-600 dark:text-slate-400 mb-5">Опитайте с друга ключова дума или изчистете филтрите.</p>
+                <button id="resetFiltersBtn" type="button" class="px-5 py-2.5 text-sm font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition-all active:scale-95">
+                    Изчисти филтрите
+                </button>
+            </div>
+        </main>
+
+        <!-- Долна част (Footer) -->
+        <footer class="mt-16 pt-8 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500 dark:text-slate-400">
+            <p>© <span id="currentYear">2026</span> Наум Кулев. Всички права запазени.</p>
+            <p class="flex items-center gap-1.5">
+                Хостнато в
+                <a href="https://pages.github.com/" target="_blank" rel="noopener noreferrer" class="font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
+                    GitHub Pages
+                </a>
+            </p>
+        </footer>
+    </div>
+
+    <!-- Модал: Вход за администратор -->
+    <div id="loginModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+        <div class="w-full max-w-sm bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                    🔒 Администраторски вход
+                </h2>
+                <button type="button" data-close-modal="loginModal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    ✕
+                </button>
+            </div>
+            <p class="text-sm text-slate-600 dark:text-slate-400 mb-4">
+                Въведете парола, за да управлявате приложенията.
+            </p>
+            <form id="loginForm" class="space-y-4">
+                <div>
+                    <label for="adminPasswordInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Парола</label>
+                    <input type="password" id="adminPasswordInput" required placeholder="Въведете парола..."
+                        class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <p id="loginError" class="hidden text-xs font-medium text-rose-600 dark:text-rose-400">
+                    Грешна парола. Моля, опитайте отново.
+                </p>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" data-close-modal="loginModal" class="px-4 py-2 text-sm font-medium rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">
+                        Отказ
+                    </button>
+                    <button type="submit" class="px-4 py-2 text-sm font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm">
+                        Влез
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Модал: Добавяне / Редактиране на приложение -->
+    <div id="appModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+        <div class="w-full max-w-lg max-h-[90vh] overflow-y-auto bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-2xl">
+            <div class="flex items-center justify-between mb-5">
+                <h2 id="appModalTitle" class="text-lg font-bold text-slate-900 dark:text-white">
+                    Добави приложение
+                </h2>
+                <button type="button" data-close-modal="appModal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    ✕
+                </button>
+            </div>
+            <form id="appForm" class="space-y-4">
+                <input type="hidden" id="appIdInput">
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+                    <div class="sm:col-span-3">
+                        <label for="appTitleInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Име на приложението *</label>
+                        <input type="text" id="appTitleInput" required placeholder="напр. Списък със задачи"
+                            class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label for="appIconInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Емоджи / Икона</label>
+                        <input type="text" id="appIconInput" placeholder="🚀"
+                            class="w-full px-3.5 py-2.5 text-sm text-center rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                </div>
+                <div>
+                    <label for="appDescriptionInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Описание *</label>
+                    <textarea id="appDescriptionInput" rows="3" required placeholder="Кратко описание на функционалността..."
+                        class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                </div>
+                <div>
+                    <label for="appCategoryInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Категория *</label>
+                    <input type="text" id="appCategoryInput" required placeholder="напр. Продуктивност, Инструменти, Уеб, Игри"
+                        class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label for="appUrlInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Линк към приложението (Live URL) *</label>
+                    <input type="text" id="appUrlInput" required placeholder="/my-app/ или https://..."
+                        class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label for="appRepoUrlInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Линк към GitHub хранилището</label>
+                    <input type="url" id="appRepoUrlInput" placeholder="https://github.com/username/repo"
+                        class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+                    <button type="button" data-close-modal="appModal" class="px-4 py-2 text-sm font-medium rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">
+                        Отказ
+                    </button>
+                    <button type="submit" class="px-5 py-2 text-sm font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm">
+                        Запази
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Модал: Смяна на парола -->
+    <div id="passwordModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+        <div class="w-full max-w-sm bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-bold text-slate-900 dark:text-white">🔑 Смяна на парола</h2>
+                <button type="button" data-close-modal="passwordModal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    ✕
+                </button>
+            </div>
+            <form id="passwordForm" class="space-y-4">
+                <div>
+                    <label for="currentPasswordInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Текуща парола</label>
+                    <input type="password" id="currentPasswordInput" required
+                        class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label for="newPasswordInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Нова парола (мин. 4 символа)</label>
+                    <input type="password" id="newPasswordInput" required minlength="4"
+                        class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <p id="passwordError" class="hidden text-xs font-medium text-rose-600 dark:text-rose-400"></p>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" data-close-modal="passwordModal" class="px-4 py-2 text-sm font-medium rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">
+                        Отказ
+                    </button>
+                    <button type="submit" class="px-4 py-2 text-sm font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm">
+                        Промени
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Модал: Експорт (JSON) -->
+    <div id="exportModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+        <div class="w-full max-w-2xl bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-2xl">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-lg font-bold text-slate-900 dark:text-white">📦 Експорт на приложенията (JSON)</h2>
+                <button type="button" data-close-modal="exportModal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    ✕
+                </button>
+            </div>
+            <p class="text-sm text-slate-600 dark:text-slate-400 mb-3">
+                Копирай този код и го постави на мястото на <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-xs">DEFAULT_APPS</code> в <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-xs">index.html</code> или го изтегли като JSON файл.
+            </p>
+            <textarea id="exportTextarea" rows="10" readonly
+                class="w-full p-3.5 text-xs font-mono rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none"></textarea>
+            <div class="flex flex-wrap justify-end gap-2 mt-4">
+                <button id="copyExportBtn" type="button" class="px-4 py-2 text-sm font-medium rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700">
+                    📋 Копирай
+                </button>
+                <button id="downloadExportBtn" type="button" class="px-4 py-2 text-sm font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm">
+                    ⬇️ Изтегли .json
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модал: Потвърждение за изтриване -->
+    <div id="deleteModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+        <div class="w-full max-w-sm bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-2xl">
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-2">Изтриване на приложение</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-400 mb-5">
+                Сигурни ли сте, че искате да изтриете <strong id="deleteAppName" class="text-slate-900 dark:text-white"></strong>?
+            </p>
+            <div class="flex justify-end gap-2">
+                <button type="button" data-close-modal="deleteModal" class="px-4 py-2 text-sm font-medium rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">
+                    Отказ
+                </button>
+                <button id="confirmDeleteBtn" type="button" class="px-4 py-2 text-sm font-semibold rounded-xl bg-rose-600 hover:bg-rose-700 text-white shadow-sm">
+                    Изтрий
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модал: Потвърждение за възстановяване по подразбиране -->
+    <div id="resetModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+        <div class="w-full max-w-sm bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-2xl">
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-2">Възстановяване по подразбиране</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-400 mb-5">
+                Това ще премахне локалните промени и ще зареди отново първоначалните примерни приложения.
+            </p>
+            <div class="flex justify-end gap-2">
+                <button type="button" data-close-modal="resetModal" class="px-4 py-2 text-sm font-medium rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">
+                    Отказ
+                </button>
+                <button id="confirmResetBtn" type="button" class="px-4 py-2 text-sm font-semibold rounded-xl bg-amber-600 hover:bg-amber-700 text-white shadow-sm">
+                    Възстанови
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Известие (Toast) -->
+    <div id="toast" class="hidden fixed bottom-5 right-5 z-[60] px-4 py-3 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-medium shadow-xl transition-all"></div>
+
+    <!-- JavaScript логика -->
+    <script>
+        /**
+         * ====================================================================
+         *  КОНФИГУРАЦИЯ НА АДМИНИСТРАТОРА И НАЧАЛНИ ПРИЛОЖЕНИЯ
+         *  Парола по подразбиране за админ панела: admin123
+         *  Достъп: 5 бързи клика (в рамките на 2 сек.) върху логото/заглавието
+         * ====================================================================
+         */
+        const STORAGE_KEYS = {
+            APPS: "portal-apps-v1",
+            ADMIN_PASS: "portal-admin-password",
+            THEME: "portal-theme"
+        };
+        const DEFAULT_ADMIN_PASSWORD = "admin123";
+
+        const ICON_BG_PALETTE = [
+            "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300",
+            "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300",
+            "bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300",
+            "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300",
+            "bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300",
+            "bg-cyan-100 text-cyan-700 dark:bg-cyan-900/40 dark:text-cyan-300"
+        ];
+
+        const DEFAULT_APPS = [
+            {
+                id: 1,
+                title: "Списък със задачи",
+                icon: "✅",
+                iconBg: ICON_BG_PALETTE[0],
+                category: "Продуктивност",
+                description: "Леко и бързо приложение за управление на ежедневни задачи с категории, приоритети и локално запазване.",
+                url: "/todo-app/",
+                repoUrl: "https://github.com/username/todo-app"
+            },
+            {
+                id: 2,
+                title: "Генератор на пароли",
+                icon: "🔐",
+                iconBg: ICON_BG_PALETTE[1],
+                category: "Инструменти",
+                description: "Създаване на сигурни случайни пароли с персонализируема дължина, символи и индикатор за сила.",
+                url: "/password-generator/",
+                repoUrl: "https://github.com/username/password-generator"
+            },
+            {
+                id: 3,
+                title: "Прогноза за времето",
+                icon: "🌤️",
+                iconBg: ICON_BG_PALETTE[5],
+                category: "Уеб",
+                description: "Интерактивна прогноза за времето в реално време с почасови и 7-дневни графики за всеки град.",
+                url: "/weather-app/",
+                repoUrl: "https://github.com/username/weather-app"
+            },
+            {
+                id: 4,
+                title: "Калкулатор на разходи",
+                icon: "💰",
+                iconBg: ICON_BG_PALETTE[3],
+                category: "Продуктивност",
+                description: "Проследяване на месечния бюджет, разходите по категории и визуални отчети за спестяванията.",
+                url: "/budget-tracker/",
+                repoUrl: "https://github.com/username/budget-tracker"
+            },
+            {
+                id: 5,
+                title: "Markdown Редактор",
+                icon: "📝",
+                iconBg: ICON_BG_PALETTE[2],
+                category: "Инструменти",
+                description: "Минималистичен редактор с преглед на живо, експорт в HTML и поддръжка на клавишни комбинации.",
+                url: "/markdown-editor/",
+                repoUrl: "https://github.com/username/markdown-editor"
+            },
+            {
+                id: 6,
+                title: "Игра за памет",
+                icon: "🎮",
+                iconBg: ICON_BG_PALETTE[4],
+                category: "Игри",
+                description: "Забавна игра с обръщане на карти, различни нива на трудност, таймер и таблица с най-добри резултати.",
+                url: "/memory-game/",
+                repoUrl: "https://github.com/username/memory-game"
+            }
+        ];
+
+        // Състояние на приложението
+        let APPS = loadApps();
+        let isAdmin = false;
+        let pendingDeleteId = null;
+        let currentCategory = "Всички";
+        let searchQuery = "";
+
+        // Брояч за 5 бързи клика върху логото
+        let logoClickCount = 0;
+        let logoClickTimer = null;
+
+        // DOM елементи
+        const appsGrid = document.getElementById("appsGrid");
+        const categoryFilters = document.getElementById("categoryFilters");
+        const searchInput = document.getElementById("searchInput");
+        const emptyState = document.getElementById("emptyState");
+        const resetFiltersBtn = document.getElementById("resetFiltersBtn");
+        const themeToggle = document.getElementById("themeToggle");
+        const themeText = document.getElementById("themeText");
+        const currentYearEl = document.getElementById("currentYear");
+        const logoTrigger = document.getElementById("logoTrigger");
+        const adminBar = document.getElementById("adminBar");
+        const toastEl = document.getElementById("toast");
+
+        /**
+         * Зареждане на приложенията от localStorage или използване на DEFAULT_APPS
+         */
+        function loadApps() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEYS.APPS);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) return parsed;
+                }
+            } catch (err) {
+                console.error("Грешка при четене на приложенията:", err);
+            }
+            return JSON.parse(JSON.stringify(DEFAULT_APPS));
+        }
+
+        function saveApps() {
+            localStorage.setItem(STORAGE_KEYS.APPS, JSON.stringify(APPS));
+        }
+
+        function getAdminPassword() {
+            return localStorage.getItem(STORAGE_KEYS.ADMIN_PASS) || DEFAULT_ADMIN_PASSWORD;
+        }
+
+        let toastTimeout = null;
+        function showToast(message) {
+            toastEl.textContent = message;
+            toastEl.classList.remove("hidden");
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toastEl.classList.add("hidden");
+            }, 2800);
+        }
+
+        function openModal(id) {
+            document.getElementById(id).classList.remove("hidden");
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add("hidden");
+        }
+
+        /**
+         * Безопасно екраниране на HTML текст (предотвратява XSS)
+         */
+        function escapeHtml(text) {
+            const div = document.createElement("div");
+            div.textContent = text ?? "";
+            return div.innerHTML;
+        }
+
+        /**
+         * Инициализация на темата (Dark/Light mode) от localStorage
+         */
+        function initTheme() {
+            const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
+            const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+
+            if (savedTheme === "dark" || (!savedTheme && prefersDark)) {
+                document.documentElement.classList.add("dark");
+                themeText.textContent = "Светла тема";
+            } else {
+                document.documentElement.classList.remove("dark");
+                themeText.textContent = "Тъмна тема";
+            }
+        }
+
+        /**
+         * Превключване между тъмна и светла тема
+         */
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle("dark");
+            localStorage.setItem(STORAGE_KEYS.THEME, isDark ? "dark" : "light");
+            themeText.textContent = isDark ? "Светла тема" : "Тъмна тема";
+        }
+
+        /**
+         * Автоматично генериране на бутоните за категории
+         */
+        function renderCategories() {
+            const uniqueCategories = ["Всички", ...new Set(APPS.map(app => app.category))];
+            if (!uniqueCategories.includes(currentCategory)) {
+                currentCategory = "Всички";
+            }
+            categoryFilters.innerHTML = "";
+
+            uniqueCategories.forEach(category => {
+                const isActive = category === currentCategory;
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.textContent = category;
+                btn.className = isActive
+                    ? "px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-xl bg-indigo-600 text-white shadow-sm transition-all active:scale-95"
+                    : "px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all active:scale-95";
+
+                btn.addEventListener("click", () => {
+                    currentCategory = category;
+                    renderCategories();
+                    renderApps();
+                });
+
+                categoryFilters.appendChild(btn);
+            });
+        }
+
+        /**
+         * Рендиране на картичките с приложения според търсенето и категорията
+         */
+        function renderApps() {
+            const query = searchQuery.trim().toLowerCase();
+            const filtered = APPS.filter(app => {
+                const matchesCategory = currentCategory === "Всички" || app.category === currentCategory;
+                const matchesQuery =
+                    !query ||
+                    app.title.toLowerCase().includes(query) ||
+                    app.description.toLowerCase().includes(query) ||
+                    app.category.toLowerCase().includes(query);
+                return matchesCategory && matchesQuery;
+            });
+
+            appsGrid.innerHTML = "";
+
+            if (filtered.length === 0) {
+                emptyState.classList.remove("hidden");
+                return;
+            }
+            emptyState.classList.add("hidden");
+
+            filtered.forEach(app => {
+                const card = document.createElement("article");
+                card.className = "group flex flex-col bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-xl hover:shadow-indigo-500/5 hover:-translate-y-1 transition-all duration-300";
+
+                card.innerHTML = `
+                    <!-- Горна част: иконка и категория -->
+                    <div class="flex items-start justify-between gap-3 mb-4">
+                        <div class="w-12 h-12 rounded-2xl ${app.iconBg || ICON_BG_PALETTE[0]} flex items-center justify-center text-2xl shadow-sm group-hover:scale-105 transition-transform duration-300">
+                            ${escapeHtml(app.icon || "🚀")}
+                        </div>
+                        <span class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                            ${escapeHtml(app.category)}
+                        </span>
+                    </div>
+
+                    <!-- Съдържание: заглавие и описание -->
+                    <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-2 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                        ${escapeHtml(app.title)}
+                    </h2>
+                    <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-6 flex-1">
+                        ${escapeHtml(app.description)}
+                    </p>
+
+                    <!-- Долна част: бутони -->
+                    <div class="flex items-center justify-between gap-3 pt-4 border-t border-slate-100 dark:border-slate-800/80">
+                        <a href="${escapeHtml(app.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm shadow-indigo-500/20 transition-all duration-200 active:scale-95">
+                            Отвори
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 group-hover:translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                            </svg>
+                        </a>
+                        ${app.repoUrl ? `
+                        <a href="${escapeHtml(app.repoUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path fill-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clip-rule="evenodd" />
+                            </svg>
+                            Код
+                        </a>` : ""}
+                    </div>
+                    ${isAdmin ? `
+                    <div class="flex items-center justify-end gap-2 mt-3 pt-3 border-t border-dashed border-indigo-200 dark:border-indigo-900/60">
+                        <button type="button" data-edit-id="${app.id}" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 hover:bg-amber-200 dark:hover:bg-amber-900/60 transition-colors">
+                            ✏️ Редактирай
+                        </button>
+                        <button type="button" data-delete-id="${app.id}" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 hover:bg-rose-200 dark:hover:bg-rose-900/60 transition-colors">
+                            🗑️ Изтрий
+                        </button>
+                    </div>` : ""}
+                `;
+
+                appsGrid.appendChild(card);
+            });
+
+            if (isAdmin) {
+                appsGrid.querySelectorAll("[data-edit-id]").forEach(btn => {
+                    btn.addEventListener("click", () => openEditAppModal(Number(btn.dataset.editId)));
+                });
+                appsGrid.querySelectorAll("[data-delete-id]").forEach(btn => {
+                    btn.addEventListener("click", () => openDeleteModal(Number(btn.dataset.deleteId)));
+                });
+            }
+        }
+
+        function setAdminMode(active) {
+            isAdmin = active;
+            adminBar.classList.toggle("hidden", !active);
+            renderApps();
+        }
+
+        function openAddAppModal() {
+            document.getElementById("appModalTitle").textContent = "Добави приложение";
+            document.getElementById("appForm").reset();
+            document.getElementById("appIdInput").value = "";
+            document.getElementById("appIconInput").value = "🚀";
+            openModal("appModal");
+        }
+
+        function openEditAppModal(id) {
+            const app = APPS.find(item => item.id === id);
+            if (!app) return;
+            document.getElementById("appModalTitle").textContent = "Редактирай приложение";
+            document.getElementById("appIdInput").value = String(app.id);
+            document.getElementById("appTitleInput").value = app.title;
+            document.getElementById("appIconInput").value = app.icon || "🚀";
+            document.getElementById("appDescriptionInput").value = app.description;
+            document.getElementById("appCategoryInput").value = app.category;
+            document.getElementById("appUrlInput").value = app.url;
+            document.getElementById("appRepoUrlInput").value = app.repoUrl || "";
+            openModal("appModal");
+        }
+
+        function openDeleteModal(id) {
+            const app = APPS.find(item => item.id === id);
+            if (!app) return;
+            pendingDeleteId = id;
+            document.getElementById("deleteAppName").textContent = `„${app.title}“`;
+            openModal("deleteModal");
+        }
+
+        // Затваряне на модали чрез бутон
+        document.querySelectorAll("[data-close-modal]").forEach(btn => {
+            btn.addEventListener("click", () => closeModal(btn.dataset.closeModal));
+        });
+
+        // Скрит вход: 5 бързи клика в рамките на 2 секунди върху логото
+        logoTrigger.addEventListener("click", () => {
+            logoClickCount += 1;
+            clearTimeout(logoClickTimer);
+
+            if (logoClickCount >= 5) {
+                logoClickCount = 0;
+                if (isAdmin) {
+                    showToast("Вече сте в администраторски режим.");
+                    return;
+                }
+                document.getElementById("loginForm").reset();
+                document.getElementById("loginError").classList.add("hidden");
+                openModal("loginModal");
+                setTimeout(() => document.getElementById("adminPasswordInput").focus(), 50);
+                return;
+            }
+
+            logoClickTimer = setTimeout(() => {
+                logoClickCount = 0;
+            }, 2000);
+        });
+
+        // Вход в админ режим
+        document.getElementById("loginForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const entered = document.getElementById("adminPasswordInput").value;
+            if (entered === getAdminPassword()) {
+                closeModal("loginModal");
+                setAdminMode(true);
+                showToast("Успешен вход в администраторски режим.");
+            } else {
+                document.getElementById("loginError").classList.remove("hidden");
+            }
+        });
+
+        // Бутони в админ лентата
+        document.getElementById("addAppBtn").addEventListener("click", openAddAppModal);
+        document.getElementById("resetDefaultsBtn").addEventListener("click", () => openModal("resetModal"));
+        document.getElementById("logoutAdminBtn").addEventListener("click", () => {
+            setAdminMode(false);
+            showToast("Излязохте от администраторски режим.");
+        });
+
+        // Потвърждение за възстановяване по подразбиране
+        document.getElementById("confirmResetBtn").addEventListener("click", () => {
+            APPS = JSON.parse(JSON.stringify(DEFAULT_APPS));
+            localStorage.removeItem(STORAGE_KEYS.APPS);
+            closeModal("resetModal");
+            renderCategories();
+            renderApps();
+            showToast("Приложенията са възстановени по подразбиране.");
+        });
+
+        // Смяна на парола
+        document.getElementById("changePasswordBtn").addEventListener("click", () => {
+            document.getElementById("passwordForm").reset();
+            document.getElementById("passwordError").classList.add("hidden");
+            openModal("passwordModal");
+        });
+
+        document.getElementById("passwordForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const current = document.getElementById("currentPasswordInput").value;
+            const next = document.getElementById("newPasswordInput").value;
+            const errorEl = document.getElementById("passwordError");
+
+            if (current !== getAdminPassword()) {
+                errorEl.textContent = "Текущата парола е грешна.";
+                errorEl.classList.remove("hidden");
+                return;
+            }
+
+            localStorage.setItem(STORAGE_KEYS.ADMIN_PASS, next);
+            closeModal("passwordModal");
+            showToast("Паролата е сменена успешно.");
+        });
+
+        // Запазване на ново или редактирано приложение
+        document.getElementById("appForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const idVal = document.getElementById("appIdInput").value;
+            const title = document.getElementById("appTitleInput").value.trim();
+            const icon = document.getElementById("appIconInput").value.trim() || "🚀";
+            const description = document.getElementById("appDescriptionInput").value.trim();
+            const category = document.getElementById("appCategoryInput").value.trim();
+            const url = document.getElementById("appUrlInput").value.trim();
+            const repoUrl = document.getElementById("appRepoUrlInput").value.trim();
+
+            if (idVal) {
+                const idx = APPS.findIndex(item => item.id === Number(idVal));
+                if (idx !== -1) {
+                    APPS[idx] = { ...APPS[idx], title, icon, description, category, url, repoUrl };
+                    showToast("Приложението е обновено.");
+                }
+            } else {
+                const maxId = APPS.reduce((max, item) => Math.max(max, item.id || 0), 0);
+                const iconBg = ICON_BG_PALETTE[APPS.length % ICON_BG_PALETTE.length];
+                APPS.push({ id: maxId + 1, title, icon, iconBg, description, category, url, repoUrl });
+                showToast("Приложението е добавено.");
+            }
+
+            saveApps();
+            closeModal("appModal");
+            renderCategories();
+            renderApps();
+        });
+
+        // Потвърждение за изтриване
+        document.getElementById("confirmDeleteBtn").addEventListener("click", () => {
+            if (pendingDeleteId !== null) {
+                APPS = APPS.filter(item => item.id !== pendingDeleteId);
+                saveApps();
+                renderCategories();
+                renderApps();
+                showToast("Приложението е изтрито.");
+            }
+            pendingDeleteId = null;
+            closeModal("deleteModal");
+        });
+
+        // Експорт в JSON
+        document.getElementById("exportJsonBtn").addEventListener("click", () => {
+            const json = JSON.stringify(APPS, null, 2);
+            document.getElementById("exportTextarea").value = json;
+            openModal("exportModal");
+        });
+
+        document.getElementById("copyExportBtn").addEventListener("click", () => {
+            const textarea = document.getElementById("exportTextarea");
+            textarea.select();
+            document.execCommand("copy");
+            showToast("JSON кодът е копиран в клипборда.");
+        });
+
+        document.getElementById("downloadExportBtn").addEventListener("click", () => {
+            const json = document.getElementById("exportTextarea").value;
+            const blob = new Blob([json], { type: "application/json;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "apps.json";
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast("Файлът apps.json е изтеглен.");
+        });
+
+        // Общи събития
+        themeToggle.addEventListener("click", toggleTheme);
+
+        searchInput.addEventListener("input", (e) => {
+            searchQuery = e.target.value;
+            renderApps();
+        });
+
+        resetFiltersBtn.addEventListener("click", () => {
+            searchQuery = "";
+            currentCategory = "Всички";
+            searchInput.value = "";
+            renderCategories();
+            renderApps();
+        });
+
+        // Първоначално зареждане
+        window.addEventListener("DOMContentLoaded", () => {
+            currentYearEl.textContent = new Date().getFullYear();
+            initTheme();
+            renderCategories();
+            renderApps();
+        });
+    </script>
+</body>
+</html>

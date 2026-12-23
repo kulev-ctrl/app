@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="bg" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Моите Приложения — Портал</title>
+    <!-- Зареждане на Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Конфигурация на Tailwind за Dark mode чрез клас и шрифт Inter -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <!-- Google Font: Inter (поддържа кирилица) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-300 font-sans antialiased selection:bg-indigo-500 selection:text-white">
+
+    <!-- Декоративен фонов градиент -->
+    <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+        <div class="absolute -top-40 -right-40 w-96 h-96 rounded-full bg-indigo-400/15 dark:bg-indigo-600/10 blur-3xl"></div>
+        <div class="absolute top-1/2 -left-40 w-96 h-96 rounded-full bg-violet-400/15 dark:bg-violet-600/10 blur-3xl"></div>
+    </div>
+
+    <!-- Екран за вход (Потребител / Админ) -->
+    <div id="portalEntryGate" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur-md">
+        <div class="w-full max-w-sm bg-white dark:bg-slate-900 rounded-3xl p-7 border border-slate-200 dark:border-slate-800 shadow-2xl text-center">
+            <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-lg shadow-indigo-500/25">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+            </div>
+            <h2 class="text-xl font-extrabold text-slate-900 dark:text-white mb-1">Моите Приложения</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mb-6">Въведете парола за достъп до портала</p>
+            <form id="portalEntryForm" class="space-y-4 text-left">
+                <div>
+                    <input type="password" id="portalEntryPassword" required placeholder="Парола..." autofocus
+                        class="w-full px-4 py-3 text-sm text-center tracking-wider font-semibold rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <p id="portalEntryError" class="hidden text-xs font-medium text-center text-rose-600 dark:text-rose-400">
+                    Грешна парола. Моля, опитайте отново.
+                </p>
+                <button type="submit" class="w-full py-3 text-sm font-bold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-md shadow-indigo-500/20 transition-all active:scale-95">
+                    Влез
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Основен контейнер -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+
+        <!-- Заглавна част (Header) -->
+        <header class="mb-10 sm:mb-12">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <!-- Лого и заглавие (5 бързи клика в рамките на 2 сек. отварят админ вход) -->
+                <div id="logoTrigger" class="flex items-center gap-3.5 select-none cursor-pointer group/logo" title="">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-lg shadow-indigo-500/25 shrink-0 transition-transform duration-200 group-active/logo:scale-95">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                            Моите Приложения
+                        </h1>
+                        <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400">
+                            Централен портал за всички мои проекти в GitHub Pages
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Превключвател за тъмна / светла тема -->
+                <div class="flex items-center self-start sm:self-center">
+                    <button id="themeToggle" type="button" aria-label="Превключи тема"
+                        class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 shadow-sm hover:bg-slate-50 dark:hover:bg-slate-800 transition-all active:scale-95">
+                        <!-- Слънце (вижда се в тъмен режим) -->
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                        </svg>
+                        <!-- Луна (вижда се в светъл режим) -->
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 block dark:hidden text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                        </svg>
+                        <span id="themeText">Тъмна тема</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Дискретна лента за Администраторски режим (скрита по подразбиране) -->
+            <div id="adminBar" class="hidden mb-6 p-3 sm:p-4 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800/80 shadow-sm flex flex-col gap-3">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5 text-indigo-800 dark:text-indigo-200 font-semibold text-sm">
+                        <span class="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                        Администраторски режим
+                    </div>
+                    <span id="githubStatusBadge" class="text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                        GitHub: Не е конфигуриран
+                    </span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="addAppBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition-all active:scale-95">
+                        ➕ Добави приложение
+                    </button>
+                    <button id="githubSettingsBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all active:scale-95">
+                        ⚙️ GitHub настройки
+                    </button>
+                    <button id="updateHtmlBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-all active:scale-95">
+                        🚀 Обнови приложение (HTML)
+                    </button>
+                    <button id="globalPasswordBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all active:scale-95">
+                        🔑 Глобална парола
+                    </button>
+                    <button id="exportJsonBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all active:scale-95">
+                        📦 Експорт (JSON)
+                    </button>
+                    <button id="resetDefaultsBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all active:scale-95">
+                        ↺ По подразбиране
+                    </button>
+                    <button id="logoutAdminBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 hover:bg-rose-200 dark:hover:bg-rose-900/60 transition-all active:scale-95">
+                        Изход
+                    </button>
+                </div>
+            </div>
+
+            <!-- Търсачка и филтри по категория -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md p-3 sm:p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                <!-- Поле за търсене -->
+                <div class="relative flex-1 max-w-md">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                    <input type="text" id="searchInput" placeholder="Търси приложение по име или описание..."
+                        class="w-full pl-11 pr-4 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-shadow">
+                </div>
+
+                <!-- Бутони за категории (генерират се динамично) -->
+                <div id="categoryFilters" class="flex flex-wrap items-center gap-2"></div>
+            </div>
+        </header>
+
+        <!-- Основна част: Мрежа с приложения -->
+        <main>
+            <div id="appsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+            <!-- Празна страница при търсене без резултат -->
+            <div id="emptyState" class="hidden text-center py-16 px-4 bg-white/60 dark:bg-slate-900/60 rounded-3xl border border-dashed border-slate-300 dark:border-slate-700">
+                <div class="text-5xl mb-4">🔍</div>
+                <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-1">Няма намерени приложения</h3>
+                <p class="text-sm text-slate-600 dark:text-slate-400 mb-5">Опитайте с друга ключова дума или изчистете филтрите.</p>
+                <button id="resetFiltersBtn" type="button" class="px-5 py-2.5 text-sm font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition-all active:scale-95">
+                    Изчисти филтрите
+                </button>
+            </div>
+        </main>
+
+        <!-- Долна част (Footer) -->
+        <footer class="mt-16 pt-8 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500 dark:text-slate-400">
+            <p>© 2026 Наум Кулев. Всички права запазени.</p>
+            <p class="flex items-center gap-1.5">
+                Хостнато в
+                <a href="https://pages.github.com/" target="_blank" rel="noopener noreferrer" class="font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
+                    GitHub Pages
+                </a>
+            </p>
+        </footer>
+    </div>
+
+    <!-- Модал: Вход за администратор -->
+    <div id="loginModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+        <div class="w-full max-w-sm bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                    🔒 Администраторски вход
+                </h2>
+                <button type="button" data-close-modal="loginModal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    ✕
+                </button>
+            </div>
+            <p class="text-sm text-slate-600 dark:text-slate-400 mb-4">
+                Въведете парола, за да управлявате приложенията.
+            </p>
+            <form id="loginForm" class="space-y-4">
+                <div>
+                    <label for="adminPasswordInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Парола</label>
+                    <input type="password" id="adminPasswordInput" required placeholder="Въведете парола..."
+                        class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <p id="loginError" class="hidden text-xs font-medium text-rose-600 dark:text-rose-400">
+                    Грешна парола. Моля, опитайте отново.
+                </p>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" data-close-modal="loginModal" class="px-4 py-2 text-sm font-medium rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">
+                        Отказ
+                    </button>
+                    <button type="submit" class="px-4 py-2 text-sm font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm">
+                        Влез
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Модал: GitHub настройки -->
+    <div id="githubSettingsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+        <div class="w-full max-w-lg max-h-[90vh] overflow-y-auto bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-bold text-slate-900 dark:text-white">⚙️ GitHub настройки</h2>
+                <button type="button" data-close-modal="githubSettingsModal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    ✕
+                </button>
+            </div>
+            <div class="mb-4 p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 text-xs text-amber-800 dark:text-amber-200 leading-relaxed">
+                <strong>Сигурност:</strong> Вашият Personal Access Token (с права <code class="font-mono">repo</code>) се запазва <strong>само локално в localStorage</strong> на този браузър и никога не се изпраща никъде другаде, освен директно към официалния GitHub API.
+            </div>
+            <form id="githubSettingsForm" class="space-y-4">
+                <div>
+                    <label for="ghUsernameInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">GitHub потребителско име *</label>
+                    <input type="text" id="ghUsernameInput" required placeholder="напр. naumkulev"
+                        class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label for="ghDefaultRepoInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Хранилище по подразбиране (Портал) *</label>
+                    <input type="text" id="ghDefaultRepoInput" required placeholder="напр. naumkulev.github.io"
+                        class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label for="ghTokenInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Personal Access Token (PAT) *</label>
+                    <input type="password" id="ghTokenInput" required placeholder="ghp_xxxxxxxxxxxxxxxxxxxx"
+                        class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+                    <button type="button" id="clearGithubSettingsBtn" class="px-4 py-2 text-sm font-medium rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/60 mr-auto">
+                        Изчисти
+                    </button>
+                    <button type="button" data-close-modal="githubSettingsModal" class="px-4 py-2 text-sm font-medium rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">
+                        Отказ
+                    </button>
+                    <button type="submit" class="px-5 py-2 text-sm font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm">
+                        Запази
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Модал: Обнови приложение (HTML) -->
+    <div id="updateHtmlModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+        <div class="w-full max-w-lg max-h-[90vh] overflow-y-auto bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-bold text-slate-900 dark:text-white">🚀 Обнови приложение (HTML)</h2>
+                <button type="button" data-close-modal="updateHtmlModal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    ✕
+                </button>
+            </div>
+            <form id="updateHtmlForm" class="space-y-4">
+                <div>
+                    <label for="uploadAppSelect" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Бърз избор от приложенията (по желание)</label>
+                    <select id="uploadAppSelect"
+                        class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="">-- Избери приложение или въведи ръчно --</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="uploadRepoInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Целево хранилище (Repo) *</label>
+                        <input type="text" id="uploadRepoInput" required placeholder="напр. todo-app"
+                            class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label for="uploadBranchInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Клон (Branch) *</label>
+                        <input type="text" id="uploadBranchInput" required value="main"
+                            class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                </div>
+                <div>
+                    <label for="uploadSubfolderInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Подпапка (по желание, оставете празно за главната папка)</label>
+                    <input type="text" id="uploadSubfolderInput" placeholder="напр. app-one"
+                        class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label for="uploadFileInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">HTML файл (с произволно име) *</label>
+                    <input type="file" id="uploadFileInput" accept=".html,text/html" required
+                        class="w-full text-sm text-slate-600 dark:text-slate-300 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-indigo-100 file:text-indigo-700 dark:file:bg-indigo-900/50 dark:file:text-indigo-300 hover:file:bg-indigo-200 dark:hover:file:bg-indigo-900/70">
+                    <div id="uploadFileNotice" class="hidden mt-2 p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800 text-xs text-indigo-800 dark:text-indigo-200"></div>
+                </div>
+                <div>
+                    <label for="uploadCommitMsgInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Съобщение за промяната (Commit message) *</label>
+                    <input type="text" id="uploadCommitMsgInput" required value="Обновяване на index.html през портала"
+                        class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div id="uploadStatusBox" class="hidden p-3 rounded-xl text-xs leading-relaxed"></div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+                    <button type="button" data-close-modal="updateHtmlModal" class="px-4 py-2 text-sm font-medium rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">
+                        Затвори
+                    </button>
+                    <button id="uploadSubmitBtn" type="submit" class="px-5 py-2 text-sm font-semibold rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm disabled:opacity-60">
+                        Качи и обнови
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Модал: Добавяне / Редактиране на приложение -->
+    <div id="appModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+        <div class="w-full max-w-lg max-h-[90vh] overflow-y-auto bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-2xl">
+            <div class="flex items-center justify-between mb-5">
+                <h2 id="appModalTitle" class="text-lg font-bold text-slate-900 dark:text-white">
+                    Добави приложение
+                </h2>
+                <button type="button" data-close-modal="appModal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    ✕
+                </button>
+            </div>
+            <form id="appForm" class="space-y-4">
+                <input type="hidden" id="appIdInput">
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+                    <div class="sm:col-span-3">
+                        <label for="appTitleInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Име на приложението *</label>
+                        <input type="text" id="appTitleInput" required placeholder="напр. Списък със задачи"
+                            class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label for="appIconInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Емоджи / Икона</label>
+                        <input type="text" id="appIconInput" placeholder="🚀"
+                            class="w-full px-3.5 py-2.5 text-sm text-center rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                </div>
+                <div>
+                    <label for="appDescriptionInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Описание *</label>
+                    <textarea id="appDescriptionInput" rows="3" required placeholder="Кратко описание на функционалността..."
+                        class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                </div>
+                <div>
+                    <label for="appCategoryInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Категория *</label>
+                    <input type="text" id="appCategoryInput" required placeholder="напр. Продуктивност, Инструменти, Уеб, Игри"
+                        class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label for="appUrlInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Линк към приложението (Live URL) *</label>
+                    <input type="text" id="appUrlInput" required placeholder="/my-app/ или https://..."
+                        class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label for="appRepoUrlInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Линк към GitHub хранилището</label>
+                    <input type="url" id="appRepoUrlInput" placeholder="https://github.com/username/repo"
+                        class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+                    <button type="button" data-close-modal="appModal" class="px-4 py-2 text-sm font-medium rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">
+                        Отказ
+                    </button>
+                    <button type="submit" class="px-5 py-2 text-sm font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm">
+                        Запази
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Модал: Глобална парола -->
+    <div id="globalPasswordModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+        <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-bold text-slate-900 dark:text-white">🔑 Глобална парола</h2>
+                <button type="button" data-close-modal="globalPasswordModal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    ✕
+                </button>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-400 mb-4 leading-relaxed">
+                Записва новата парола в <code class="font-mono px-1 rounded bg-slate-100 dark:bg-slate-800">localStorage.global_admin_pass</code> (споделена между всички приложения на този домейн) и по желание обновява <code class="font-mono px-1 rounded bg-slate-100 dark:bg-slate-800">config.json</code> в GitHub.
+            </p>
+            <form id="globalPasswordForm" class="space-y-4">
+                <div>
+                    <label for="newGlobalPassInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Нова парола (мин. 4 символа) *</label>
+                    <input type="password" id="newGlobalPassInput" required minlength="4" placeholder="Въведете нова парола..."
+                        class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label for="confirmGlobalPassInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Потвърдете новата парола *</label>
+                    <input type="password" id="confirmGlobalPassInput" required minlength="4" placeholder="Повторете паролата..."
+                        class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <label class="flex items-start gap-2.5 cursor-pointer select-none">
+                    <input type="checkbox" id="syncConfigJsonCheckbox" class="mt-0.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                    <span class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                        Обнови и общия <code class="font-mono">config.json</code> в GitHub (за всички устройства)
+                    </span>
+                </label>
+                <div id="globalPasswordStatus" class="hidden p-3 rounded-xl text-xs leading-relaxed"></div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" data-close-modal="globalPasswordModal" class="px-4 py-2 text-sm font-medium rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">
+                        Отказ
+                    </button>
+                    <button id="globalPasswordSubmitBtn" type="submit" class="px-4 py-2 text-sm font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm disabled:opacity-60">
+                        Запази паролата
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Модал: Експорт (JSON) -->
+    <div id="exportModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+        <div class="w-full max-w-2xl bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-2xl">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-lg font-bold text-slate-900 dark:text-white">📦 Експорт на приложенията (JSON)</h2>
+                <button type="button" data-close-modal="exportModal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    ✕
+                </button>
+            </div>
+            <p class="text-sm text-slate-600 dark:text-slate-400 mb-3">
+                Копирай този код и го постави на мястото на <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-xs">DEFAULT_APPS</code> в <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-xs">index.html</code> или го изтегли като JSON файл.
+            </p>
+            <textarea id="exportTextarea" rows="10" readonly
+                class="w-full p-3.5 text-xs font-mono rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none"></textarea>
+            <div class="flex flex-wrap justify-end gap-2 mt-4">
+                <button id="copyExportBtn" type="button" class="px-4 py-2 text-sm font-medium rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700">
+                    📋 Копирай
+                </button>
+                <button id="downloadExportBtn" type="button" class="px-4 py-2 text-sm font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm">
+                    ⬇️ Изтегли .json
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модал: Потвърждение за изтриване -->
+    <div id="deleteModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+        <div class="w-full max-w-sm bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-2xl">
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-2">Изтриване на приложение</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-400 mb-5">
+                Сигурни ли сте, че искате да изтриете <strong id="deleteAppName" class="text-slate-900 dark:text-white"></strong>?
+            </p>
+            <div class="flex justify-end gap-2">
+                <button type="button" data-close-modal="deleteModal" class="px-4 py-2 text-sm font-medium rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">
+                    Отказ
+                </button>
+                <button id="confirmDeleteBtn" type="button" class="px-4 py-2 text-sm font-semibold rounded-xl bg-rose-600 hover:bg-rose-700 text-white shadow-sm">
+                    Изтрий
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модал: Потвърждение за възстановяване по подразбиране -->
+    <div id="resetModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+        <div class="w-full max-w-sm bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-2xl">
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-2">Възстановяване по подразбиране</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-400 mb-5">
+                Това ще премахне локалните промени и ще зареди отново първоначалните примерни приложения.
+            </p>
+            <div class="flex justify-end gap-2">
+                <button type="button" data-close-modal="resetModal" class="px-4 py-2 text-sm font-medium rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">
+                    Отказ
+                </button>
+                <button id="confirmResetBtn" type="button" class="px-4 py-2 text-sm font-semibold rounded-xl bg-amber-600 hover:bg-amber-700 text-white shadow-sm">
+                    Възстанови
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Известие (Toast) -->
+    <div id="toast" class="hidden fixed bottom-5 right-5 z-[60] px-4 py-3 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-medium shadow-xl transition-all"></div>
+
+    <!-- JavaScript логика -->
+    <script>
+        /**
+         * ====================================================================
+         *  КОНФИГУРАЦИЯ НА АДМИНИСТРАТОРА И НАЧАЛНИ ПРИЛОЖЕНИЯ
+         *  Парола по подразбиране: admin123 (ключ в localStorage: global_admin_pass)
+         *  Достъп: 5 бързи клика (в рамките на 2 сек.) върху логото/заглавието
+         * ====================================================================
+         */
+        const STORAGE_KEYS = {
+            APPS: "portal-apps-v1",
+            ADMIN_PASS: "global_admin_pass",
+            THEME: "portal-theme",
+            GH_USER: "portal-gh-username",
+            GH_REPO: "portal-gh-default-repo",
+            GH_TOKEN: "portal-gh-token"
+        };
+        const USER_PASSWORD = "798520";
+        const DEFAULT_ADMIN_PASSWORD = "admin798520";
+
+        const ICON_BG_PALETTE = [
+            "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300",
+            "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300",
+            "bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300",
+            "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300",
+            "bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300",
+            "bg-cyan-100 text-cyan-700 dark:bg-cyan-900/40 dark:text-cyan-300"
+        ];
+
+        const DEFAULT_APPS = [
+            {
+                id: 1,
+                title: "Списък със задачи",
+                icon: "✅",
+                iconBg: ICON_BG_PALETTE[0],
+                category: "Продуктивност",
+                description: "Леко и бързо приложение за управление на ежедневни задачи с категории, приоритети и локално запазване.",
+                url: "/todo-app/",
+                repoUrl: "https://github.com/username/todo-app"
+            },
+            {
+                id: 2,
+                title: "Генератор на пароли",
+                icon: "🔐",
+                iconBg: ICON_BG_PALETTE[1],
+                category: "Инструменти",
+                description: "Създаване на сигурни случайни пароли с персонализируема дължина, символи и индикатор за сила.",
+                url: "/password-generator/",
+                repoUrl: "https://github.com/username/password-generator"
+            },
+            {
+                id: 3,
+                title: "Прогноза за времето",
+                icon: "🌤️",
+                iconBg: ICON_BG_PALETTE[5],
+                category: "Уеб",
+                description: "Интерактивна прогноза за времето в реално време с почасови и 7-дневни графики за всеки град.",
+                url: "/weather-app/",
+                repoUrl: "https://github.com/username/weather-app"
+            },
+            {
+                id: 4,
+                title: "Калкулатор на разходи",
+                icon: "💰",
+                iconBg: ICON_BG_PALETTE[3],
+                category: "Продуктивност",
+                description: "Проследяване на месечния бюджет, разходите по категории и визуални отчети за спестяванията.",
+                url: "/budget-tracker/",
+                repoUrl: "https://github.com/username/budget-tracker"
+            },
+            {
+                id: 5,
+                title: "Markdown Редактор",
+                icon: "📝",
+                iconBg: ICON_BG_PALETTE[2],
+                category: "Инструменти",
+                description: "Минималистичен редактор с преглед на живо, експорт в HTML и поддръжка на клавишни комбинации.",
+                url: "/markdown-editor/",
+                repoUrl: "https://github.com/username/markdown-editor"
+            },
+            {
+                id: 6,
+                title: "Игра за памет",
+                icon: "🎮",
+                iconBg: ICON_BG_PALETTE[4],
+                category: "Игри",
+                description: "Забавна игра с обръщане на карти, различни нива на трудност, таймер и таблица с най-добри резултати.",
+                url: "/memory-game/",
+                repoUrl: "https://github.com/username/memory-game"
+            }
+        ];
+
+        // Състояние на приложението
+        let APPS = loadApps();
+        let isAdmin = false;
+        let pendingDeleteId = null;
+        let currentCategory = "Всички";
+        let searchQuery = "";
+        let logoClickCount = 0;
+        let logoClickTimer = null;
+
+        // DOM елементи
+        const appsGrid = document.getElementById("appsGrid");
+        const categoryFilters = document.getElementById("categoryFilters");
+        const searchInput = document.getElementById("searchInput");
+        const emptyState = document.getElementById("emptyState");
+        const resetFiltersBtn = document.getElementById("resetFiltersBtn");
+        const themeToggle = document.getElementById("themeToggle");
+        const themeText = document.getElementById("themeText");
+        const logoTrigger = document.getElementById("logoTrigger");
+        const adminBar = document.getElementById("adminBar");
+        const githubStatusBadge = document.getElementById("githubStatusBadge");
+        const toastEl = document.getElementById("toast");
+
+        /**
+         * Unicode-безопасно Base64 кодиране (поддържа кирилица и емоджита за GitHub API)
+         */
+        function utf8ToBase64(str) {
+            const bytes = new TextEncoder().encode(str);
+            let binary = "";
+            for (let i = 0; i < bytes.length; i++) {
+                binary += String.fromCharCode(bytes[i]);
+            }
+            return btoa(binary);
+        }
+
+        function getGitHubConfig() {
+            return {
+                username: (localStorage.getItem(STORAGE_KEYS.GH_USER) || "").trim(),
+                defaultRepo: (localStorage.getItem(STORAGE_KEYS.GH_REPO) || "").trim(),
+                token: (localStorage.getItem(STORAGE_KEYS.GH_TOKEN) || "").trim()
+            };
+        }
+
+        function updateGitHubStatusBadge() {
+            const { username, defaultRepo, token } = getGitHubConfig();
+            if (username && token) {
+                githubStatusBadge.textContent = `GitHub: ${username}${defaultRepo ? " / " + defaultRepo : ""}`;
+                githubStatusBadge.className = "text-xs font-medium px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300";
+            } else {
+                githubStatusBadge.textContent = "GitHub: Не е конфигуриран";
+                githubStatusBadge.className = "text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300";
+            }
+        }
+
+        /**
+         * Качване или обновяване на файл в GitHub чрез REST API
+         */
+        async function githubPutFile({ owner, repo, path, contentUtf8, message, branch = "main", token }) {
+            const cleanPath = path.replace(/^\/+/, "");
+            const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${cleanPath.split("/").map(encodeURIComponent).join("/")}`;
+            const headers = {
+                "Accept": "application/vnd.github+json",
+                "Authorization": `Bearer ${token}`,
+                "Content-Type": "application/json"
+            };
+
+            // Проверка дали файлът вече съществува, за да вземем неговия SHA
+            let existingSha = null;
+            const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}`, { headers });
+            if (getRes.ok) {
+                const existingData = await getRes.json();
+                existingSha = existingData.sha || null;
+            } else if (getRes.status !== 404) {
+                const errData = await getRes.json().catch(() => ({}));
+                throw new Error(errData.message || `Грешка при проверка на файла (HTTP ${getRes.status}).`);
+            }
+
+            const body = {
+                message,
+                content: utf8ToBase64(contentUtf8),
+                branch
+            };
+            if (existingSha) body.sha = existingSha;
+
+            const putRes = await fetch(apiUrl, {
+                method: "PUT",
+                headers,
+                body: JSON.stringify(body)
+            });
+
+            const result = await putRes.json().catch(() => ({}));
+            if (!putRes.ok) {
+                throw new Error(result.message || `Грешка при запис в GitHub (HTTP ${putRes.status}).`);
+            }
+            return result;
+        }
+
+        const DEFAULT_GH_OWNER = "kulev-ctrl";
+
+        function loadApps() {
+            // Първоначално празен масив — ще се зареди динамично от GitHub API
+            return [];
+        }
+
+        function formatRepoTitle(name) {
+            return name
+                .replace(/[-_]+/g, " ")
+                .replace(/\b\w/g, c => c.toUpperCase());
+        }
+
+        async function fetchAppsFromGitHub() {
+            const cfg = getGitHubConfig();
+            const owner = cfg.username || DEFAULT_GH_OWNER;
+            const currentRepo = (cfg.defaultRepo || "apps").toLowerCase();
+
+            // Показваме индикатор за зареждане
+            appsGrid.innerHTML = `
+                <div class="col-span-full text-center py-14">
+                    <div class="inline-block w-8 h-8 border-4 border-indigo-200 dark:border-indigo-900 border-t-indigo-600 dark:border-t-indigo-400 rounded-full animate-spin mb-3"></div>
+                    <p class="text-sm text-slate-600 dark:text-slate-400">Зареждане на приложенията от GitHub (${escapeHtml(owner)})...</p>
+                </div>
+            `;
+            emptyState.classList.add("hidden");
+
+            try {
+                const headers = { "Accept": "application/vnd.github+json" };
+                if (cfg.token) headers["Authorization"] = `Bearer ${cfg.token}`;
+
+                const res = await fetch(`https://api.github.com/users/${encodeURIComponent(owner)}/repos?per_page=100&sort=updated`, { headers });
+                if (!res.ok) {
+                    throw new Error(`GitHub API грешка (HTTP ${res.status})`);
+                }
+                const repos = await res.json();
+
+                // Взимаме всички публични хранилища с включен GitHub Pages (без самия портал "apps")
+                const pageRepos = repos.filter(r =>
+                    !r.archived &&
+                    !r.private &&
+                    r.name.toLowerCase() !== currentRepo &&
+                    r.name.toLowerCase() !== `${owner.toLowerCase()}.github.io` &&
+                    r.has_pages
+                );
+
+                // Ако няма репа с has_pages, показваме всички неархивирани репа (без портала)
+                const sourceRepos = pageRepos.length > 0
+                    ? pageRepos
+                    : repos.filter(r => !r.archived && !r.private && r.name.toLowerCase() !== currentRepo);
+
+                APPS = sourceRepos.map((repo, idx) => {
+                    const liveUrl = repo.homepage && repo.homepage.trim()
+                        ? repo.homepage.trim()
+                        : `https://${owner.toLowerCase()}.github.io/${repo.name}/`;
+                    const category = repo.language || "Уеб";
+                    return {
+                        id: repo.id || (idx + 1),
+                        title: formatRepoTitle(repo.name),
+                        icon: repo.has_pages ? "🌐" : "📦",
+                        iconBg: ICON_BG_PALETTE[idx % ICON_BG_PALETTE.length],
+                        category,
+                        description: repo.description || `GitHub Pages проект (${repo.name}).`,
+                        url: liveUrl,
+                        repoUrl: repo.html_url
+                    };
+                });
+
+                renderCategories();
+                renderApps();
+            } catch (err) {
+                console.error("Грешка при зареждане от GitHub:", err);
+                appsGrid.innerHTML = `
+                    <div class="col-span-full text-center py-12 px-4 bg-rose-50 dark:bg-rose-950/30 rounded-2xl border border-rose-200 dark:border-rose-900">
+                        <p class="text-sm font-semibold text-rose-700 dark:text-rose-300 mb-2">Неуспешно зареждане от GitHub</p>
+                        <p class="text-xs text-rose-600 dark:text-rose-400 mb-4">${escapeHtml(err.message)}</p>
+                        <button type="button" onclick="fetchAppsFromGitHub()" class="px-4 py-2 text-xs font-semibold rounded-xl bg-rose-600 hover:bg-rose-700 text-white">
+                            Опитай отново
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+        function saveApps() {
+            localStorage.setItem(STORAGE_KEYS.APPS, JSON.stringify(APPS));
+        }
+
+        function getAdminPassword() {
+            return localStorage.getItem(STORAGE_KEYS.ADMIN_PASS) || DEFAULT_ADMIN_PASSWORD;
+        }
+
+        let toastTimeout = null;
+        function showToast(message) {
+            toastEl.textContent = message;
+            toastEl.classList.remove("hidden");
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => toastEl.classList.add("hidden"), 3000);
+        }
+
+        function openModal(id) {
+            document.getElementById(id).classList.remove("hidden");
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add("hidden");
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement("div");
+            div.textContent = text ?? "";
+            return div.innerHTML;
+        }
+
+        function setStatusBox(el, type, htmlContent) {
+            el.classList.remove("hidden", "bg-emerald-50", "dark:bg-emerald-950/40", "border", "border-emerald-200", "dark:border-emerald-800", "text-emerald-800", "dark:text-emerald-200", "bg-rose-50", "dark:bg-rose-950/40", "border-rose-200", "dark:border-rose-800", "text-rose-800", "dark:text-rose-200", "bg-indigo-50", "dark:bg-indigo-950/40", "border-indigo-200", "dark:border-indigo-800", "text-indigo-800", "dark:text-indigo-200");
+            if (type === "success") {
+                el.classList.add("bg-emerald-50", "dark:bg-emerald-950/40", "border", "border-emerald-200", "dark:border-emerald-800", "text-emerald-800", "dark:text-emerald-200");
+            } else if (type === "error") {
+                el.classList.add("bg-rose-50", "dark:bg-rose-950/40", "border", "border-rose-200", "dark:border-rose-800", "text-rose-800", "dark:text-rose-200");
+            } else {
+                el.classList.add("bg-indigo-50", "dark:bg-indigo-950/40", "border", "border-indigo-200", "dark:border-indigo-800", "text-indigo-800", "dark:text-indigo-200");
+            }
+            el.innerHTML = htmlContent;
+        }
+
+        function initTheme() {
+            const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
+            const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+            if (savedTheme === "dark" || (!savedTheme && prefersDark)) {
+                document.documentElement.classList.add("dark");
+                themeText.textContent = "Светла тема";
+            } else {
+                document.documentElement.classList.remove("dark");
+                themeText.textContent = "Тъмна тема";
+            }
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle("dark");
+            localStorage.setItem(STORAGE_KEYS.THEME, isDark ? "dark" : "light");
+            themeText.textContent = isDark ? "Светла тема" : "Тъмна тема";
+        }
+
+        function renderCategories() {
+            const uniqueCategories = ["Всички", ...new Set(APPS.map(app => app.category))];
+            if (!uniqueCategories.includes(currentCategory)) currentCategory = "Всички";
+            categoryFilters.innerHTML = "";
+
+            uniqueCategories.forEach(category => {
+                const isActive = category === currentCategory;
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.textContent = category;
+                btn.className = isActive
+                    ? "px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-xl bg-indigo-600 text-white shadow-sm transition-all active:scale-95"
+                    : "px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all active:scale-95";
+
+                btn.addEventListener("click", () => {
+                    currentCategory = category;
+                    renderCategories();
+                    renderApps();
+                });
+
+                categoryFilters.appendChild(btn);
+            });
+        }
+
+        function renderApps() {
+            const query = searchQuery.trim().toLowerCase();
+            const filtered = APPS.filter(app => {
+                const matchesCategory = currentCategory === "Всички" || app.category === currentCategory;
+                const matchesQuery =
+                    !query ||
+                    app.title.toLowerCase().includes(query) ||
+                    app.description.toLowerCase().includes(query) ||
+                    app.category.toLowerCase().includes(query);
+                return matchesCategory && matchesQuery;
+            });
+
+            appsGrid.innerHTML = "";
+            if (filtered.length === 0) {
+                emptyState.classList.remove("hidden");
+                return;
+            }
+            emptyState.classList.add("hidden");
+
+            filtered.forEach(app => {
+                const card = document.createElement("article");
+                card.className = "group flex flex-col bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-xl hover:shadow-indigo-500/5 hover:-translate-y-1 transition-all duration-300";
+
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-3 mb-4">
+                        <div class="w-12 h-12 rounded-2xl ${app.iconBg || ICON_BG_PALETTE[0]} flex items-center justify-center text-2xl shadow-sm group-hover:scale-105 transition-transform duration-300">
+                            ${escapeHtml(app.icon || "🚀")}
+                        </div>
+                        <span class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                            ${escapeHtml(app.category)}
+                        </span>
+                    </div>
+                    <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-2 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                        ${escapeHtml(app.title)}
+                    </h2>
+                    <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-6 flex-1">
+                        ${escapeHtml(app.description)}
+                    </p>
+                    <div class="flex items-center justify-between gap-3 pt-4 border-t border-slate-100 dark:border-slate-800/80">
+                        <a href="${escapeHtml(app.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm shadow-indigo-500/20 transition-all duration-200 active:scale-95">
+                            Отвори
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 group-hover:translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                            </svg>
+                        </a>
+                        ${(isAdmin && app.repoUrl) ? `
+                        <a href="${escapeHtml(app.repoUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path fill-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clip-rule="evenodd" />
+                            </svg>
+                            Код
+                        </a>` : ""}
+                    </div>
+                    ${isAdmin ? `
+                    <div class="flex items-center justify-end gap-2 mt-3 pt-3 border-t border-dashed border-indigo-200 dark:border-indigo-900/60">
+                        <button type="button" data-edit-id="${app.id}" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 hover:bg-amber-200 dark:hover:bg-amber-900/60 transition-colors">
+                            ✏️ Редактирай
+                        </button>
+                        <button type="button" data-delete-id="${app.id}" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 hover:bg-rose-200 dark:hover:bg-rose-900/60 transition-colors">
+                            🗑️ Изтрий
+                        </button>
+                    </div>` : ""}
+                `;
+                appsGrid.appendChild(card);
+            });
+
+            if (isAdmin) {
+                appsGrid.querySelectorAll("[data-edit-id]").forEach(btn => {
+                    btn.addEventListener("click", () => openEditAppModal(Number(btn.dataset.editId)));
+                });
+                appsGrid.querySelectorAll("[data-delete-id]").forEach(btn => {
+                    btn.addEventListener("click", () => openDeleteModal(Number(btn.dataset.deleteId)));
+                });
+            }
+        }
+
+        function setAdminMode(active) {
+            isAdmin = active;
+            adminBar.classList.toggle("hidden", !active);
+            updateGitHubStatusBadge();
+            renderApps();
+        }
+
+        function openAddAppModal() {
+            document.getElementById("appModalTitle").textContent = "Добави приложение";
+            document.getElementById("appForm").reset();
+            document.getElementById("appIdInput").value = "";
+            document.getElementById("appIconInput").value = "🚀";
+            openModal("appModal");
+        }
+
+        function openEditAppModal(id) {
+            const app = APPS.find(item => item.id === id);
+            if (!app) return;
+            document.getElementById("appModalTitle").textContent = "Редактирай приложение";
+            document.getElementById("appIdInput").value = String(app.id);
+            document.getElementById("appTitleInput").value = app.title;
+            document.getElementById("appIconInput").value = app.icon || "🚀";
+            document.getElementById("appDescriptionInput").value = app.description;
+            document.getElementById("appCategoryInput").value = app.category;
+            document.getElementById("appUrlInput").value = app.url;
+            document.getElementById("appRepoUrlInput").value = app.repoUrl || "";
+            openModal("appModal");
+        }
+
+        function openDeleteModal(id) {
+            const app = APPS.find(item => item.id === id);
+            if (!app) return;
+            pendingDeleteId = id;
+            document.getElementById("deleteAppName").textContent = `„${app.title}“`;
+            openModal("deleteModal");
+        }
+
+        function extractRepoNameFromUrl(repoUrl) {
+            if (!repoUrl) return "";
+            const match = repoUrl.match(/github\.com\/[^/]+\/([^/?#]+)/i);
+            return match ? match[1].replace(/\.git$/i, "") : "";
+        }
+
+        // Затваряне на модали
+        document.querySelectorAll("[data-close-modal]").forEach(btn => {
+            btn.addEventListener("click", () => closeModal(btn.dataset.closeModal));
+        });
+
+        // Скрит вход: 5 бързи клика върху логото
+        logoTrigger.addEventListener("click", () => {
+            logoClickCount += 1;
+            clearTimeout(logoClickTimer);
+            if (logoClickCount >= 5) {
+                logoClickCount = 0;
+                if (isAdmin) {
+                    showToast("Вече сте в администраторски режим.");
+                    return;
+                }
+                document.getElementById("loginForm").reset();
+                document.getElementById("loginError").classList.add("hidden");
+                openModal("loginModal");
+                setTimeout(() => document.getElementById("adminPasswordInput").focus(), 50);
+                return;
+            }
+            logoClickTimer = setTimeout(() => { logoClickCount = 0; }, 2000);
+        });
+
+        // Вход в админ режим
+        document.getElementById("loginForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            if (document.getElementById("adminPasswordInput").value === getAdminPassword()) {
+                closeModal("loginModal");
+                setAdminMode(true);
+                showToast("Успешен вход в администраторски режим.");
+            } else {
+                document.getElementById("loginError").classList.remove("hidden");
+            }
+        });
+
+        // Бутони в админ лентата
+        document.getElementById("addAppBtn").addEventListener("click", openAddAppModal);
+        document.getElementById("resetDefaultsBtn").addEventListener("click", () => openModal("resetModal"));
+        document.getElementById("logoutAdminBtn").addEventListener("click", () => {
+            setAdminMode(false);
+            showToast("Излязохте от администраторски режим.");
+        });
+
+        // GitHub настройки модал
+        document.getElementById("githubSettingsBtn").addEventListener("click", () => {
+            const cfg = getGitHubConfig();
+            document.getElementById("ghUsernameInput").value = cfg.username;
+            document.getElementById("ghDefaultRepoInput").value = cfg.defaultRepo;
+            document.getElementById("ghTokenInput").value = cfg.token;
+            openModal("githubSettingsModal");
+        });
+
+        document.getElementById("githubSettingsForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            localStorage.setItem(STORAGE_KEYS.GH_USER, document.getElementById("ghUsernameInput").value.trim());
+            localStorage.setItem(STORAGE_KEYS.GH_REPO, document.getElementById("ghDefaultRepoInput").value.trim());
+            localStorage.setItem(STORAGE_KEYS.GH_TOKEN, document.getElementById("ghTokenInput").value.trim());
+            updateGitHubStatusBadge();
+            closeModal("githubSettingsModal");
+            showToast("GitHub настройките са запазени локално.");
+        });
+
+        document.getElementById("clearGithubSettingsBtn").addEventListener("click", () => {
+            localStorage.removeItem(STORAGE_KEYS.GH_USER);
+            localStorage.removeItem(STORAGE_KEYS.GH_REPO);
+            localStorage.removeItem(STORAGE_KEYS.GH_TOKEN);
+            document.getElementById("githubSettingsForm").reset();
+            updateGitHubStatusBadge();
+            showToast("GitHub настройките са изчистени.");
+        });
+
+        // Обнови приложение (HTML) модал
+        document.getElementById("updateHtmlBtn").addEventListener("click", () => {
+            const cfg = getGitHubConfig();
+            const select = document.getElementById("uploadAppSelect");
+            select.innerHTML = `<option value="">-- Избери приложение или въведи ръчно --</option>`;
+            APPS.forEach(app => {
+                const opt = document.createElement("option");
+                opt.value = String(app.id);
+                opt.textContent = `${app.icon || "🚀"} ${app.title}`;
+                select.appendChild(opt);
+            });
+            document.getElementById("uploadRepoInput").value = cfg.defaultRepo || "";
+            document.getElementById("uploadSubfolderInput").value = "";
+            document.getElementById("uploadBranchInput").value = "main";
+            document.getElementById("uploadCommitMsgInput").value = "Обновяване на index.html през портала";
+            document.getElementById("uploadFileInput").value = "";
+            document.getElementById("uploadFileNotice").classList.add("hidden");
+            document.getElementById("uploadStatusBox").classList.add("hidden");
+            openModal("updateHtmlModal");
+        });
+
+        document.getElementById("uploadAppSelect").addEventListener("change", (e) => {
+            const id = Number(e.target.value);
+            if (!id) return;
+            const app = APPS.find(a => a.id === id);
+            if (!app) return;
+            const repoFromUrl = extractRepoNameFromUrl(app.repoUrl);
+            if (repoFromUrl) {
+                document.getElementById("uploadRepoInput").value = repoFromUrl;
+            }
+        });
+
+        document.getElementById("uploadFileInput").addEventListener("change", (e) => {
+            const file = e.target.files?.[0];
+            const notice = document.getElementById("uploadFileNotice");
+            if (!file) {
+                notice.classList.add("hidden");
+                return;
+            }
+            notice.classList.remove("hidden");
+            if (file.name.toLowerCase() === "index.html") {
+                notice.innerHTML = `Избран файл: <strong>${escapeHtml(file.name)}</strong> — ще бъде качен като <strong>index.html</strong>.`;
+            } else {
+                notice.innerHTML = `Избран файл: <strong>${escapeHtml(file.name)}</strong> — при качването ще бъде преименуван автоматично на <strong>index.html</strong>.`;
+            }
+        });
+
+        document.getElementById("updateHtmlForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const statusBox = document.getElementById("uploadStatusBox");
+            const submitBtn = document.getElementById("uploadSubmitBtn");
+            const cfg = getGitHubConfig();
+
+            if (!cfg.username || !cfg.token) {
+                setStatusBox(statusBox, "error", "Моля, първо попълнете GitHub потребителското име и Personal Access Token в <strong>„GitHub настройки“</strong>.");
+                return;
+            }
+
+            const repo = document.getElementById("uploadRepoInput").value.trim();
+            const branch = document.getElementById("uploadBranchInput").value.trim() || "main";
+            const subfolder = document.getElementById("uploadSubfolderInput").value.trim().replace(/^\/+|\/+$/g, "");
+            const message = document.getElementById("uploadCommitMsgInput").value.trim() || "Обновяване на index.html през портала";
+            const file = document.getElementById("uploadFileInput").files?.[0];
+
+            if (!file) {
+                setStatusBox(statusBox, "error", "Моля, изберете HTML файл.");
+                return;
+            }
+
+            const targetPath = subfolder ? `${subfolder}/index.html` : "index.html";
+            submitBtn.disabled = true;
+            setStatusBox(statusBox, "info", `⏳ Качване на <strong>${escapeHtml(targetPath)}</strong> в <strong>${escapeHtml(cfg.username)}/${escapeHtml(repo)}</strong>...`);
+
+            try {
+                const textContent = await file.text();
+                const res = await githubPutFile({
+                    owner: cfg.username,
+                    repo,
+                    path: targetPath,
+                    contentUtf8: textContent,
+                    message,
+                    branch,
+                    token: cfg.token
+                });
+
+                const commitUrl = res?.commit?.html_url;
+                setStatusBox(
+                    statusBox,
+                    "success",
+                    `✅ Успешно! Файлът <strong>${escapeHtml(file.name)}</strong> е качен като <strong>${escapeHtml(targetPath)}</strong>.` +
+                    (commitUrl ? ` <a href="${escapeHtml(commitUrl)}" target="_blank" rel="noopener noreferrer" class="underline font-semibold ml-1">Виж commit в GitHub →</a>` : "")
+                );
+                showToast("index.html е обновен успешно в GitHub!");
+            } catch (err) {
+                setStatusBox(statusBox, "error", `❌ Грешка: ${escapeHtml(err.message)}`);
+            } finally {
+                submitBtn.disabled = false;
+            }
+        });
+
+        // Глобална парола модал
+        document.getElementById("globalPasswordBtn").addEventListener("click", () => {
+            const cfg = getGitHubConfig();
+            document.getElementById("globalPasswordForm").reset();
+            document.getElementById("syncConfigJsonCheckbox").checked = Boolean(cfg.username && cfg.defaultRepo && cfg.token);
+            document.getElementById("globalPasswordStatus").classList.add("hidden");
+            openModal("globalPasswordModal");
+        });
+
+        document.getElementById("globalPasswordForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const newPass = document.getElementById("newGlobalPassInput").value;
+            const confirmPass = document.getElementById("confirmGlobalPassInput").value;
+            const syncGitHub = document.getElementById("syncConfigJsonCheckbox").checked;
+            const statusEl = document.getElementById("globalPasswordStatus");
+            const submitBtn = document.getElementById("globalPasswordSubmitBtn");
+
+            if (newPass !== confirmPass) {
+                setStatusBox(statusEl, "error", "❌ Паролите не съвпадат.");
+                return;
+            }
+
+            // Винаги запазваме локално в global_admin_pass
+            localStorage.setItem(STORAGE_KEYS.ADMIN_PASS, newPass);
+
+            if (!syncGitHub) {
+                setStatusBox(statusEl, "success", "✅ Паролата е обновена локално (<code>global_admin_pass</code>).");
+                showToast("Глобалната парола е запазена локално.");
+                return;
+            }
+
+            const cfg = getGitHubConfig();
+            if (!cfg.username || !cfg.defaultRepo || !cfg.token) {
+                setStatusBox(statusEl, "error", "Паролата е запазена локално, но липсват GitHub настройки (потребител, хранилище или токен) за обновяване на <code>config.json</code>.");
+                return;
+            }
+
+            submitBtn.disabled = true;
+            setStatusBox(statusEl, "info", "⏳ Обновяване на <code>config.json</code> в GitHub...");
+
+            try {
+                const payload = JSON.stringify({
+                    adminPassword: newPass,
+                    updatedAt: new Date().toISOString()
+                }, null, 2);
+
+                const res = await githubPutFile({
+                    owner: cfg.username,
+                    repo: cfg.defaultRepo,
+                    path: "config.json",
+                    contentUtf8: payload,
+                    message: "Обновяване на глобалната парола в config.json",
+                    branch: "main",
+                    token: cfg.token
+                });
+
+                const commitUrl = res?.commit?.html_url;
+                setStatusBox(
+                    statusEl,
+                    "success",
+                    `✅ Паролата е запазена локално и <code>config.json</code> е обновен в GitHub.` +
+                    (commitUrl ? ` <a href="${escapeHtml(commitUrl)}" target="_blank" rel="noopener noreferrer" class="underline font-semibold ml-1">Виж commit →</a>` : "")
+                );
+                showToast("Глобалната парола и config.json са обновени!");
+            } catch (err) {
+                setStatusBox(statusEl, "error", `Паролата е запазена локално, но възникна грешка при запис в GitHub: ${escapeHtml(err.message)}`);
+            } finally {
+                submitBtn.disabled = false;
+            }
+        });
+
+        // Възстановяване по подразбиране
+        document.getElementById("confirmResetBtn").addEventListener("click", () => {
+            APPS = JSON.parse(JSON.stringify(DEFAULT_APPS));
+            localStorage.removeItem(STORAGE_KEYS.APPS);
+            closeModal("resetModal");
+            renderCategories();
+            renderApps();
+            showToast("Приложенията са възстановени по подразбиране.");
+        });
+
+        // Запазване на ново или редактирано приложение
+        document.getElementById("appForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const idVal = document.getElementById("appIdInput").value;
+            const title = document.getElementById("appTitleInput").value.trim();
+            const icon = document.getElementById("appIconInput").value.trim() || "🚀";
+            const description = document.getElementById("appDescriptionInput").value.trim();
+            const category = document.getElementById("appCategoryInput").value.trim();
+            const url = document.getElementById("appUrlInput").value.trim();
+            const repoUrl = document.getElementById("appRepoUrlInput").value.trim();
+
+            if (idVal) {
+                const idx = APPS.findIndex(item => item.id === Number(idVal));
+                if (idx !== -1) {
+                    APPS[idx] = { ...APPS[idx], title, icon, description, category, url, repoUrl };
+                    showToast("Приложението е обновено.");
+                }
+            } else {
+                const maxId = APPS.reduce((max, item) => Math.max(max, item.id || 0), 0);
+                const iconBg = ICON_BG_PALETTE[APPS.length % ICON_BG_PALETTE.length];
+                APPS.push({ id: maxId + 1, title, icon, iconBg, description, category, url, repoUrl });
+                showToast("Приложението е добавено.");
+            }
+
+            saveApps();
+            closeModal("appModal");
+            renderCategories();
+            renderApps();
+        });
+
+        // Изтриване на приложение
+        document.getElementById("confirmDeleteBtn").addEventListener("click", () => {
+            if (pendingDeleteId !== null) {
+                APPS = APPS.filter(item => item.id !== pendingDeleteId);
+                saveApps();
+                renderCategories();
+                renderApps();
+                showToast("Приложението е изтрито.");
+            }
+            pendingDeleteId = null;
+            closeModal("deleteModal");
+        });
+
+        // Експорт в JSON
+        document.getElementById("exportJsonBtn").addEventListener("click", () => {
+            document.getElementById("exportTextarea").value = JSON.stringify(APPS, null, 2);
+            openModal("exportModal");
+        });
+
+        document.getElementById("copyExportBtn").addEventListener("click", () => {
+            const textarea = document.getElementById("exportTextarea");
+            textarea.select();
+            document.execCommand("copy");
+            showToast("JSON кодът е копиран в клипборда.");
+        });
+
+        document.getElementById("downloadExportBtn").addEventListener("click", () => {
+            const json = document.getElementById("exportTextarea").value;
+            const blob = new Blob([json], { type: "application/json;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "apps.json";
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast("Файлът apps.json е изтеглен.");
+        });
+
+        // Общи събития
+        themeToggle.addEventListener("click", toggleTheme);
+        searchInput.addEventListener("input", (e) => {
+            searchQuery = e.target.value;
+            renderApps();
+        });
+        resetFiltersBtn.addEventListener("click", () => {
+            searchQuery = "";
+            currentCategory = "Всички";
+            searchInput.value = "";
+            renderCategories();
+            renderApps();
+        });
+
+        // Вход в портала с парола (потребител или админ)
+        function initEntryGate() {
+            const gate = document.getElementById("portalEntryGate");
+            const form = document.getElementById("portalEntryForm");
+            const input = document.getElementById("portalEntryPassword");
+            const err = document.getElementById("portalEntryError");
+
+            // Ако вече е влязъл в тази сесия, не питаме отново
+            const savedRole = sessionStorage.getItem("portal_role");
+            if (savedRole === "admin") {
+                gate.classList.add("hidden");
+                setAdminMode(true);
+                return;
+            } else if (savedRole === "user") {
+                gate.classList.add("hidden");
+                setAdminMode(false);
+                return;
+            }
+
+            form.addEventListener("submit", (e) => {
+                e.preventDefault();
+                const val = input.value.trim();
+                const adminPass = getAdminPassword();
+
+                if (val === adminPass || val === DEFAULT_ADMIN_PASSWORD) {
+                    sessionStorage.setItem("portal_role", "admin");
+                    err.classList.add("hidden");
+                    gate.classList.add("hidden");
+                    setAdminMode(true);
+                    showToast("Успешен вход като администратор.");
+                } else if (val === USER_PASSWORD) {
+                    sessionStorage.setItem("portal_role", "user");
+                    err.classList.add("hidden");
+                    gate.classList.add("hidden");
+                    setAdminMode(false);
+                } else {
+                    err.classList.remove("hidden");
+                    input.select();
+                }
+            });
+        }
+
+        // При изход от админ режим минаваме в потребителски режим (скриваме бутона "Код")
+        document.getElementById("logoutAdminBtn").addEventListener("click", () => {
+            sessionStorage.setItem("portal_role", "user");
+        });
+
+        // Първоначално зареждане
+        window.addEventListener("DOMContentLoaded", () => {
+            initTheme();
+            updateGitHubStatusBadge();
+            initEntryGate();
+            fetchAppsFromGitHub();
+        });
+    </script>
+</body>
+</html>
